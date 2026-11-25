@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 Each version starts with a one-line summary, a `>` line under its heading. The update banner shows it to users of older versions as plain text, not markdown: keep it to one line of at most 160 characters, written for them, without `**` or links. A longer one is cut.
 
+## [0.2.9] - 2026-11-25
+
+> Fixed: the emoji picker button back in cIRC
+
+### Fixed
+- **Emoji picker** - Cyberspace cIRC input was changed to textarea and that caused the emoji picker to disappear. fixed.
+
 ## [0.2.8] - 2026-10-24
 
 > Added: an emoji, symbol, ASCII art, kaomoji and emoticon picker for chat, the ASCII art window, journals and replies. Fixed: nick effects over dialogs.

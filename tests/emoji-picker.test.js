@@ -17,19 +17,24 @@ const settle = () => new Promise(resolve => dom.window.setTimeout(resolve, 0));
 /**
  * The site's message form, as cIRC draws it: the input, the image button,
  * then the send button.
- * @returns {HTMLInputElement} the input
+ * @param {'textarea'|'input'} [kind='textarea'] - the message box: cIRC's
+ *   textarea, or a text input, which the picker also serves
+ * @returns {HTMLTextAreaElement|HTMLInputElement} the message box
  */
-function addChatForm() {
+function addChatForm(kind = 'textarea') {
+	const field = kind === 'input'
+		? '<input type="text" placeholder="Type a message..." maxlength="2048" class="w-full">'
+		: '<textarea placeholder="Type a message..." maxlength="2048" rows="1" class="w-full"></textarea>';
 	const holder = doc.createElement('div');
 	holder.className = 'atmo-test-chat p-2 relative';
 	holder.innerHTML = `
 		<form class="flex gap-2">
-			<div class="flex-1 relative"><input type="text" placeholder="Type a message..." maxlength="2048" class="w-full"></div>
+			<div class="flex-1 relative">${field}</div>
 			<button type="button" aria-label="Attach image" class="px-4 py-2 border">img</button>
 			<button type="submit" class="px-4 py-2 border text-fg disabled:opacity-50 disabled:hover:text-fg" disabled>send</button>
 		</form>`;
 	doc.querySelector('#__nuxt').appendChild(holder);
-	return holder.querySelector('input');
+	return holder.querySelector('textarea, input');
 }
 const dialog = () => doc.querySelector('.atmo-dialog');
 const picks = (panel) => Array.from(panel.querySelectorAll('[data-pick]')).filter(button => !button.closest('[hidden]'));
@@ -81,6 +86,11 @@ describe('the emoji button', () => {
 		expect(button.type).toBe('button');
 		// The site's classes, without the disabled look the empty send button has
 		expect(button.className).toBe('px-4 py-2 border text-fg atmo-emoji-button');
+	});
+
+	it('serves a text input as the message box too', async () => {
+		const input = addChatForm('input');
+		await vi.waitFor(() => expect(input.form.querySelector('.atmo-emoji-button')).not.toBeNull());
 	});
 
 	it('goes away when switched off, and comes back on', async () => {
@@ -327,7 +337,7 @@ describe('the site\'s editor, on /write and in replies', () => {
 describe('the picker', () => {
 	/**
 	 * Open the picker for a fresh chat form.
-	 * @returns {Promise<HTMLInputElement>} its input
+	 * @returns {Promise<HTMLTextAreaElement>} its message box
 	 */
 	async function openPicker() {
 		const input = addChatForm();

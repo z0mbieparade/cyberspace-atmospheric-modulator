@@ -17,8 +17,9 @@ const MAX_EMOJI_RECENTS = 24;
 
 // The message input: on /chat, in the sidebar, and wherever else the site
 // puts its send-a-message form. Its placeholder says message, as "Type a
-// message..."; a search field's does not
-const CHAT_MESSAGE_INPUT_SELECTOR = 'form input[type="text"][placeholder*="message" i]';
+// message..."; a search field's does not. cIRC's is a textarea; a text
+// input is matched too, for any other form that draws one
+const CHAT_MESSAGE_INPUT_SELECTOR = 'form :is(input[type="text"], textarea)[placeholder*="message" i]';
 const EMOJI_BUTTON_CLASS = uiClass('emoji-button');
 
 // A pixel smiley, in the text color. Decorative: the button is named
@@ -398,7 +399,7 @@ function chatSendButton(form) {
 /**
  * The site's message inputs on the page now: each in a form with a send
  * button of its own.
- * @returns {HTMLInputElement[]}
+ * @returns {(HTMLInputElement|HTMLTextAreaElement)[]}
  */
 function chatMessageInputs() {
 	return Array.from(document.querySelectorAll(CHAT_MESSAGE_INPUT_SELECTOR))
