@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 Each version starts with a one-line summary, a `>` line under its heading. The update banner shows it to users of older versions as plain text, not markdown: keep it to one line of at most 160 characters, written for them, without `**` or links. A longer one is cut.
 
+## [0.2.10] - 2026-12-04
+
+> Fixed: the emoji picker button is back in cIRC (again, sigh)
+
+### Fixed
+- **Emoji picker** - Cyberspace moved the cIRC image and send buttons into a group of their own, and the emoji button stopped showing. It shows again, between the message box and those buttons
+
 ## [0.2.9] - 2026-11-25
 
 > Fixed: the emoji picker button back in cIRC

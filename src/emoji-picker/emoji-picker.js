@@ -388,12 +388,13 @@ function isEditorField(field) {
 }
 
 /**
- * A message form's own send button.
+ * A message form's own send button, at any depth: cIRC draws it in a group
+ * with the image button.
  * @param {HTMLFormElement} form
  * @returns {HTMLButtonElement|null}
  */
 function chatSendButton(form) {
-	return form.querySelector(':scope > button[type="submit"]');
+	return form.querySelector('button[type="submit"]');
 }
 
 /**

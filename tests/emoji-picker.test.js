@@ -15,23 +15,28 @@ const feature = () => FEATURES.find(f => f.key === 'emojiPicker');
 const settle = () => new Promise(resolve => dom.window.setTimeout(resolve, 0));
 
 /**
- * The site's message form, as cIRC draws it: the input, the image button,
- * then the send button.
- * @param {'textarea'|'input'} [kind='textarea'] - the message box: cIRC's
- *   textarea, or a text input, which the picker also serves
+ * The site's message form, as cIRC draws it: the message box, then the image
+ * and send buttons in a group of their own.
+ * @param {object} [options]
+ * @param {'textarea'|'input'} [options.box='textarea'] - cIRC's textarea, or a
+ *   text input, which the picker also serves
+ * @param {'grouped'|'direct'} [options.buttons='grouped'] - the buttons in
+ *   their own group, as cIRC draws them, or straight in the form
  * @returns {HTMLTextAreaElement|HTMLInputElement} the message box
  */
-function addChatForm(kind = 'textarea') {
-	const field = kind === 'input'
+function addChatForm({ box = 'textarea', buttons = 'grouped' } = {}) {
+	const field = box === 'input'
 		? '<input type="text" placeholder="Type a message..." maxlength="2048" class="w-full">'
 		: '<textarea placeholder="Type a message..." maxlength="2048" rows="1" class="w-full"></textarea>';
+	const formButtons = `
+			<button type="button" aria-label="Attach image" class="px-4 py-2 border">img</button>
+			<button type="submit" class="px-4 py-2 border text-fg disabled:opacity-50 disabled:hover:text-fg" disabled>send</button>`;
 	const holder = doc.createElement('div');
 	holder.className = 'atmo-test-chat p-2 relative';
 	holder.innerHTML = `
 		<form class="flex gap-2">
 			<div class="flex-1 relative">${field}</div>
-			<button type="button" aria-label="Attach image" class="px-4 py-2 border">img</button>
-			<button type="submit" class="px-4 py-2 border text-fg disabled:opacity-50 disabled:hover:text-fg" disabled>send</button>
+			${buttons === 'direct' ? formButtons : `<div class="shrink-0 flex gap-2">${formButtons}</div>`}
 		</form>`;
 	doc.querySelector('#__nuxt').appendChild(holder);
 	return holder.querySelector('textarea, input');
@@ -80,17 +85,26 @@ describe('the emoji button', () => {
 	it('sits after the message input, before the image and send buttons, in the send button\'s look', async () => {
 		const input = addChatForm();
 		await vi.waitFor(() => expect(doc.querySelector('.atmo-emoji-button')).not.toBeNull());
-		const parts = Array.from(input.form.children, child => child.getAttribute('aria-label') ?? child.textContent.trim());
-		expect(parts).toEqual(['', 'Insert emoji, a symbol, ASCII art, kaomoji or an emoticon', 'Attach image', 'send']);
 		const button = doc.querySelector('.atmo-emoji-button');
+		expect(button.parentElement).toBe(input.form);
+		expect(button.previousElementSibling.contains(input)).toBe(true);
+		const group = button.nextElementSibling;
+		expect(Array.from(group.children, child => child.getAttribute('aria-label') ?? child.textContent.trim())).toEqual(['Attach image', 'send']);
 		expect(button.type).toBe('button');
 		// The site's classes, without the disabled look the empty send button has
 		expect(button.className).toBe('px-4 py-2 border text-fg atmo-emoji-button');
 	});
 
 	it('serves a text input as the message box too', async () => {
-		const input = addChatForm('input');
+		const input = addChatForm({ box: 'input' });
 		await vi.waitFor(() => expect(input.form.querySelector('.atmo-emoji-button')).not.toBeNull());
+	});
+
+	it('serves a form whose image and send buttons sit straight in it', async () => {
+		const input = addChatForm({ buttons: 'direct' });
+		await vi.waitFor(() => expect(doc.querySelector('.atmo-emoji-button')).not.toBeNull());
+		const parts = Array.from(input.form.children, child => child.getAttribute('aria-label') ?? child.textContent.trim());
+		expect(parts).toEqual(['', 'Insert emoji, a symbol, ASCII art, kaomoji or an emoticon', 'Attach image', 'send']);
 	});
 
 	it('goes away when switched off, and comes back on', async () => {
